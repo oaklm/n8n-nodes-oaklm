@@ -11,7 +11,7 @@ export class OakLmApi implements ICredentialType {
 
 	displayName = 'OakLM API';
 
-	icon: Icon = 'file:../icons/oaklm.svg';
+	icon: Icon = { light: 'file:../icons/oaklm.svg', dark: 'file:../icons/oaklm.dark.svg' };
 
 	documentationUrl = 'https://github.com/oaklm/n8n-nodes-oaklm#setup';
 

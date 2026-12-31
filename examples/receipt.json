@@ -46,7 +46,7 @@
           "value": "deepseek-v4.1-flash-1214",
           "cachedResultName": "DeepSeek V4.1 Flash 1214"
         },
-        "question": "Read this receipt. Answer with JSON only, in this form:\n{\"shop\": text, \"date\": \"YYYY-MM-DD\", \"currency\": text or null, \"items\": [{\"name\": text, \"amount\": number}], \"subtotal\": number or null, \"tax\": number or null, \"total\": number}\n\"amount\" is the full amount of the line. \"tax\" is only what is added on top of the lines. Use null for what you cannot read, and never guess.",
+        "question": "Read this receipt. Answer with JSON only, in this form:\n{\"shop\": text, \"date\": \"YYYY-MM-DD\", \"currency\": text or null, \"items\": [{\"name\": text, \"amount\": number}], \"subtotal\": number or null, \"tax\": number or null, \"total\": number}\n\"amount\" is the full amount of the line. A discount is a line with a negative amount, a tip or fee is a line too. \"tax\" is only what is added on top of the lines, so use null when the prices already include it. Use null for what you cannot read, and never guess.",
         "options": {
           "pictures": "Receipt",
           "json": true

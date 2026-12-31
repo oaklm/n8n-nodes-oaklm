@@ -59,7 +59,7 @@ export class OakLm implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'OakLM',
 		name: 'oakLm',
-		icon: 'file:../../icons/oaklm.svg',
+		icon: { light: 'file:../../icons/oaklm.svg', dark: 'file:../../icons/oaklm.dark.svg' },
 		group: ['transform'],
 		version: 1,
 		subtitle: modelName,

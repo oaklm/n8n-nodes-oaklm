@@ -15,7 +15,7 @@ On your own n8n server, open **Settings**, then **Community nodes**, choose **In
 
 Since version 3, n8n installs packages it has not verified only when the server runs with `N8N_UNVERIFIED_PACKAGES_ENABLED=true`. n8n Cloud installs verified packages only.
 
-We tested version 0.2.0 with n8n 2.50.22 and 3.7.8.
+We tested version 0.2 with n8n 2.50.22 and 3.7.8.
 
 ## Setup
 

@@ -1,6 +1,6 @@
 {
 	"name": "@oaklm/n8n-nodes-oaklm",
-	"version": "0.2.0",
+	"version": "0.2.1",
 	"description": "Use the models of OakLM in n8n: a chat model for the AI Agent and a node for questions about text and pictures",
 	"license": "MIT",
 	"publishConfig": {

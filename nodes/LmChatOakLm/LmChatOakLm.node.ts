@@ -18,7 +18,7 @@ export class LmChatOakLm implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'OakLM Chat Model',
 		name: 'lmChatOakLm',
-		icon: 'file:../../icons/oaklm.svg',
+		icon: { light: 'file:../../icons/oaklm.svg', dark: 'file:../../icons/oaklm.dark.svg' },
 		group: ['transform'],
 		version: 1,
 		subtitle: modelName,
