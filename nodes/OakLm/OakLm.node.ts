@@ -23,6 +23,38 @@ type Reply = {
 	usage: JsonObject;
 };
 
+// The formats and the size that OakLM takes for one picture.
+const pictureTypes = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+const pictureBytes = 5_000_000;
+
+// The pictures of one item as parts of the question. `fields` names the binary fields, separated by commas.
+async function picturesOf(context: IExecuteFunctions, item: number, fields: string) {
+	const parts = [];
+	for (const field of fields.split(',').map((name) => name.trim())) {
+		if (!field) continue;
+		const { fileName, mimeType } = context.helpers.assertBinaryData(item, field);
+		const refuse = (problem: string, description: string) => {
+			throw new NodeOperationError(context.getNode(), `${fileName ?? field} ${problem}`, {
+				itemIndex: item,
+				description,
+			});
+		};
+		if (!pictureTypes.includes(mimeType))
+			refuse(
+				'is not a PNG, JPEG, WebP or GIF picture',
+				mimeType === 'application/pdf'
+					? 'The Extract From File node reads the text of a PDF. Put that text in the question.'
+					: `The file is of the type ${mimeType}.`,
+			);
+		const picture = await context.helpers.getBinaryDataBuffer(item, field);
+		if (picture.length > pictureBytes)
+			refuse('is larger than 5 MB', 'Make it smaller with the Edit Image node first.');
+		const url = `data:${mimeType};base64,${picture.toString('base64')}`;
+		parts.push({ type: 'image_url', image_url: { url } });
+	}
+	return parts;
+}
+
 export class OakLm implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'OakLM',
@@ -31,7 +63,7 @@ export class OakLm implements INodeType {
 		group: ['transform'],
 		version: 1,
 		subtitle: modelName,
-		description: 'Ask a model of OakLM one question',
+		description: 'Ask a model of OakLM one question, also about a picture',
 		defaults: { name: 'OakLM' },
 		usableAsTool: true,
 		inputs: [NodeConnectionTypes.Main],
@@ -57,6 +89,15 @@ export class OakLm implements INodeType {
 				default: {},
 				options: [
 					{
+						displayName: 'Picture Fields',
+						name: 'pictures',
+						type: 'string',
+						default: 'data',
+						placeholder: 'e.g. data',
+						description:
+							'The input fields with the pictures the question is about, separated by commas. Choose a model that reads pictures. PNG, JPEG, WebP or GIF, up to 5 MB each.',
+					},
+					{
 						displayName: 'System Text',
 						name: 'system',
 						type: 'string',
@@ -79,10 +120,13 @@ export class OakLm implements INodeType {
 
 		for (let item = 0; item < this.getInputData().length; item++) {
 			try {
-				const { json, maxTokens, reasoningEffort, system, temperature } = this.getNodeParameter(
-					'options',
-					item,
-				) as Options & { system?: string };
+				const { json, maxTokens, pictures, reasoningEffort, system, temperature } =
+					this.getNodeParameter('options', item) as Options & {
+						pictures?: string;
+						system?: string;
+					};
+				const question = this.getNodeParameter('question', item) as string;
+				const parts = await picturesOf(this, item, pictures ?? '');
 				const reply = (await this.helpers.httpRequestWithAuthentication.call(this, 'oakLmApi', {
 					method: 'POST',
 					url: `${url as string}/chat/completions`,
@@ -90,7 +134,10 @@ export class OakLm implements INodeType {
 						model: this.getNodeParameter('model', item, '', { extractValue: true }),
 						messages: [
 							...(system ? [{ role: 'system', content: system }] : []),
-							{ role: 'user', content: this.getNodeParameter('question', item) },
+							{
+								role: 'user',
+								content: parts.length ? [{ type: 'text', text: question }, ...parts] : question,
+							},
 						],
 						max_tokens: maxTokens,
 						reasoning_effort: reasoningEffort,

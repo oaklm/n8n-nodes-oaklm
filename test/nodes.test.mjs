@@ -28,6 +28,11 @@ const context = (parameters, { key = goodKey, url = api.url, goOn = false, items
   logAiEvent: () => {},
   helpers: {
     getSecureEgressFilter: () => 'disabled',
+    assertBinaryData: (item, field) => {
+      if (!items[item].binary?.[field]) throw new Error(`This operation expects the node's input data to contain a binary file '${field}'`)
+      return items[item].binary[field]
+    },
+    getBinaryDataBuffer: async (item, field) => items[item].binary[field].bytes,
     async httpRequestWithAuthentication(type, { method = 'GET', url, body }) {
       assert.equal(type, 'oakLmApi')
       const headers = { Authorization: `Bearer ${key}` }
@@ -96,6 +101,30 @@ describe('question', () => {
       reasoning_effort: 'low',
       temperature: 0,
     })
+  })
+
+  test('sends the pictures of its own item', async () => {
+    const file = (mimeType, bytes) => ({ mimeType, bytes: Buffer.from(bytes), fileName: 'receipt' })
+    const items = [
+      { json: {}, binary: { front: file('image/png', 'one'), back: file('image/jpeg', 'two') } },
+      { json: {}, binary: { front: file('image/webp', 'three'), back: file('image/gif', 'four') } },
+    ]
+    await ask({ question: ['First', 'Second'], options: { pictures: 'front, back' } }, { items })
+    const picture = (url) => ({ type: 'image_url', image_url: { url } })
+    assert.deepEqual(api.chats().slice(-2).map(({ messages }) => messages), [
+      [{ role: 'user', content: [{ type: 'text', text: 'First' }, picture('data:image/png;base64,b25l'), picture('data:image/jpeg;base64,dHdv')] }],
+      [{ role: 'user', content: [{ type: 'text', text: 'Second' }, picture('data:image/webp;base64,dGhyZWU='), picture('data:image/gif;base64,Zm91cg==')] }],
+    ])
+  })
+
+  test('refuses a file that no model could read, before it costs anything', async () => {
+    const before = api.requests.length
+    const about = (mimeType, size = 1) => ask({ question: 'Total?', options: { pictures: 'data' } }, { items: [{ json: {}, binary: { data: { mimeType, bytes: Buffer.alloc(size), fileName: 'bill' } } }] })
+    await assert.rejects(about('application/pdf'), { name: 'NodeOperationError', message: 'bill is not a PNG, JPEG, WebP or GIF picture', description: /Extract From File/ })
+    await assert.rejects(about('image/heic'), { message: 'bill is not a PNG, JPEG, WebP or GIF picture', description: 'The file is of the type image/heic.' })
+    await assert.rejects(about('image/png', 5_000_001), { message: 'bill is larger than 5 MB', description: /Edit Image/ })
+    await assert.rejects(ask({ question: 'Total?', options: { pictures: 'data' } }), /binary file 'data'/)
+    assert.equal(api.requests.length, before)
   })
 
   test('in JSON mode returns fields', async () => {

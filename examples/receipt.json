@@ -1,0 +1,132 @@
+{
+  "name": "Read a receipt with OakLM",
+  "nodes": [
+    {
+      "id": "a1",
+      "name": "Upload a receipt",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "oaklm-receipt",
+      "parameters": {
+        "formTitle": "Upload a receipt",
+        "formDescription": "A photo or a screenshot. PNG, JPEG or WebP, up to 5 MB.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Receipt",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".png,.jpg,.jpeg,.webp",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a2",
+      "name": "Read it",
+      "type": "@oaklm/n8n-nodes-oaklm.oakLm",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "deepseek-v4.1-flash-1214",
+          "cachedResultName": "DeepSeek V4.1 Flash 1214"
+        },
+        "question": "Read this receipt. Answer with JSON only, in this form:\n{\"shop\": text, \"date\": \"YYYY-MM-DD\", \"currency\": text or null, \"items\": [{\"name\": text, \"amount\": number}], \"subtotal\": number or null, \"tax\": number or null, \"total\": number}\n\"amount\" is the full amount of the line. \"tax\" is only what is added on top of the lines. Use null for what you cannot read, and never guess.",
+        "options": {
+          "pictures": "Receipt",
+          "json": true
+        }
+      }
+    },
+    {
+      "id": "a3",
+      "name": "Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f1",
+              "name": "shop",
+              "value": "={{ $json.answer.shop }}",
+              "type": "string"
+            },
+            {
+              "id": "f2",
+              "name": "date",
+              "value": "={{ $json.answer.date }}",
+              "type": "string"
+            },
+            {
+              "id": "f3",
+              "name": "total",
+              "value": "={{ $json.answer.total }}",
+              "type": "number"
+            },
+            {
+              "id": "f4",
+              "name": "currency",
+              "value": "={{ $json.answer.currency ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f5",
+              "name": "adds_up",
+              "value": "={{ Math.abs($json.answer.items.reduce((sum, item) => sum + item.amount, $json.answer.tax ?? 0) - $json.answer.total) < 0.01 }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Upload a receipt": {
+      "main": [
+        [
+          {
+            "node": "Read it",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read it": {
+      "main": [
+        [
+          {
+            "node": "Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
