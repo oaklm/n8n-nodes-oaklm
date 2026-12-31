@@ -23,7 +23,7 @@ export class OakLmApi implements ICredentialType {
 			typeOptions: { password: true },
 			required: true,
 			default: '',
-			description: 'Create one in the console at https://oaklm.com',
+			description: 'Get one at https://oaklm.com/#keys',
 		},
 		{
 			displayName: 'Base URL',
