@@ -1,0 +1,26 @@
+# Publishes a version to npm when its tag, such as 0.1.1, is pushed. n8n only verifies packages that GitHub Actions
+# published with provenance. npm has to trust this file first: npmjs.com, the package, Settings, Trusted Publisher.
+name: Publish
+
+on:
+  push:
+    tags: ['*.*.*']
+
+permissions:
+  contents: read
+  id-token: write # For the provenance and for npm, so no token is stored here.
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      # Runs the linter, builds and publishes with provenance.
+      - run: npm run release

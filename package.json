@@ -1,0 +1,65 @@
+{
+	"name": "@oaklm/n8n-nodes-oaklm",
+	"version": "0.1.0",
+	"description": "Use the models of OakLM in n8n: a chat model for the AI Agent and a node for single questions",
+	"license": "MIT",
+	"publishConfig": {
+		"access": "public"
+	},
+	"homepage": "https://oaklm.com/for/automation",
+	"bugs": {
+		"email": "support@oaklm.com"
+	},
+	"keywords": [
+		"n8n-community-node-package",
+		"n8n",
+		"oaklm",
+		"ai",
+		"chat-model",
+		"llm",
+		"openai-compatible",
+		"deepseek",
+		"glm",
+		"kimi"
+	],
+	"author": {
+		"name": "OakLM",
+		"email": "support@oaklm.com"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/oaklm/n8n-nodes-oaklm.git"
+	},
+	"scripts": {
+		"build": "n8n-node build",
+		"dev": "n8n-node dev",
+		"lint": "n8n-node lint",
+		"release": "n8n-node release",
+		"test": "npm run build && node --test test/nodes.test.mjs",
+		"prepublishOnly": "n8n-node prerelease"
+	},
+	"files": [
+		"dist"
+	],
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"aiNodeSdkVersion": 1,
+		"strict": true,
+		"credentials": [
+			"dist/credentials/OakLmApi.credentials.js"
+		],
+		"nodes": [
+			"dist/nodes/LmChatOakLm/LmChatOakLm.node.js",
+			"dist/nodes/OakLm/OakLm.node.js"
+		]
+	},
+	"devDependencies": {
+		"@n8n/node-cli": "^1.7.4",
+		"eslint": "9.32.0",
+		"typescript": "5.9.2"
+	},
+	"peerDependencies": {
+		"@n8n/ai-node-sdk": "*",
+		"n8n-workflow": "*"
+	}
+}

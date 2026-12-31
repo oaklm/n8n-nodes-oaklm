@@ -1,0 +1,14 @@
+{
+	"node": "@oaklm/n8n-nodes-oaklm.oakLm",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["AI"],
+	"subcategories": {
+		"AI": ["Miscellaneous", "Root Nodes"]
+	},
+	"alias": ["LLM", "DeepSeek", "GLM", "Kimi"],
+	"resources": {
+		"primaryDocumentation": [{ "url": "https://github.com/oaklm/n8n-nodes-oaklm#readme" }],
+		"credentialDocumentation": [{ "url": "https://github.com/oaklm/n8n-nodes-oaklm#setup" }]
+	}
+}
