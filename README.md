@@ -19,7 +19,7 @@ We tested the package with n8n 2.50.22 and 3.7.8.
 
 ## Setup
 
-1. Create an API key in the [OakLM console](https://oaklm.com).
+1. Create an API key: open [Get your API key](https://oaklm.com/#keys).
 2. In n8n, create a credential of the type **OakLM API** and paste the key. n8n tests it when you save.
 
 ## Example
