@@ -43,7 +43,7 @@ Build an agent that can calculate:
 
 ## What does not work
 
-- Pictures and files. The models read and write text only.
+- Pictures and files. Most OakLM models read pictures since 31 December 2026, but these nodes only send text so far.
 - JSON mode is an instruction and not a guarantee. The **OakLM** node checks the answer and stops with an error when it is not valid JSON. Turn on **Retry On Fail** in the settings of the node to ask again. Each try costs tokens.
 
 ## Good to know
